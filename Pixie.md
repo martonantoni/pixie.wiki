@@ -1,1 +1,1 @@
-[[Lua interface|lua_interface]]
+* [[Lua interface]]
