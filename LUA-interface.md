@@ -1,3 +1,12 @@
+# Usage examples
+
+### Call a LUA function
+
+```
+myTable.get("test_func").call(1, 2, "apple"s);
+```
+
+
 # Script execution
 
 # Tables
