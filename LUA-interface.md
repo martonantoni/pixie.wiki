@@ -1,9 +1,37 @@
 # Usage examples
 
+### Retrieve variable from table
+
+String key:
+
+```
+// key has to exist (exception thrown otherwise)
+int a = myTable.get<int>("a");
+bool b = myTable.get<int>("b");
+cLuaValue subTable = myTable.get("mySubTable");
+
+// default value returned if key does not exist:
+int c = subTable.get("thing", 15);
+std::string t = subTable.get("greeting", "Hello");
+
+// key does not have to exist:
+std::optional<std::string> text = subTable.tryGet("name");
+```
+
+
+
 ### Call a LUA function
 
 ```
 myTable.get("test_func").call(1, 2, "apple"s);
+```
+
+### Call a LUA member function
+
+_Member functions are those functions that get the table they reside in as the first argument, usually referred to as self._
+
+```
+myTable.callMember("increase", 1);
 ```
 
 
