@@ -49,7 +49,8 @@ Done with the `call` function on a cLuaValue which is a function.
 template<class... ReturnTs, class... Args> auto call(const Args&... args);
 ```
 
-ReturnTs are the types expected as return value from the function:
+* args is passed to the function. Anything you can use to assign to a LuaValue you can pass as argument.
+* ReturnTs are the types expected as return value from the function:
 * if it has 0 types, the return value is void
 * if it has 1 type, the return type is exactly that except:
 * cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
@@ -79,6 +80,18 @@ ReturnTs are the types expected as return value from the function:
     for (auto value : retValues)
         std::cout << value.toString() << " "; // int value can be converted to string, so this works
 ```
+
+### Member function
+
+_Member functions are those functions that get the table they reside in as the first argument, usually referred to as self._
+
+Done with the callMember() function
+```
+template<class... ReturnTs, class... Args> auto callMember(const cKey& functionKey, const Args&... args);
+```
+
+* must be called on a table which has a function member with the given key.
+* Re
 
 ## Calling C++ function from LUA
 
