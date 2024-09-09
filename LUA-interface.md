@@ -1,4 +1,15 @@
-# Usage examples
+# Lua State
+
+Lua state is represented with the cLuaState class. It always have to be created as an std::shared_ptr:
+
+```
+auto luaState = std:make_shared<cLuaState>();
+```
+
+Once you have your state object, you can:
+* execute lua script within that state. The script could come from a file or from a string.
+* create lua objects within that state
+* access the global table of that state
 
 ### Retrieve variable from table
 
@@ -59,8 +70,8 @@ template<class... ReturnTs, class... Args> auto call(const Args&... args);
 ### Example 
 
 ```
-    auto script = std::make_shared<cLuaScript>();
-    script->executeString(R"script(
+    auto state = std::make_shared<cLuaState>();
+    state->executeString(R"script(
         function sum(a, b)
             return a + b
         end
@@ -69,13 +80,13 @@ template<class... ReturnTs, class... Args> auto call(const Args&... args);
             return "hello", "world", year
         end )script");
 
-    std::cout << script->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
+    std::cout << state->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
 
-    auto say_hello = script->globalTable().get("say_hello");
+    auto say_hello = state->globalTable().get("say_hello");
     auto [word_1, word_2, year] = say_hello.call<std::string, std::string, int>(2024);
     std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
 
-    auto retValues = say_hello.call<cLuaValue::ReturnVector>(2024);
+    auto retValues = say_hello.call<cLuaObject::ReturnVector>(2024);
     std::cout << retValues.size() << "\n"; // prints out 3
     for (auto value : retValues)
         std::cout << value.toString() << " "; // int value can be converted to string, so this works
