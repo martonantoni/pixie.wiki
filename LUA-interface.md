@@ -70,10 +70,11 @@ ReturnTs are the types expected as return value from the function:
 
     std::cout << script->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
 
-    auto [word_1, word_2, year] = script->globalTable().get("say_hello").call<std::string, std::string, int>(2024);
+    auto say_hello = script->globalTable().get("say_hello");
+    auto [word_1, word_2, year] = say_hello.call<std::string, std::string, int>(2024);
     std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
 
-    auto retValues = script->globalTable().get("say_hello").call<cLuaValue::ReturnVector>(2024);
+    auto retValues = say_hello.call<cLuaValue::ReturnVector>(2024);
     std::cout << retValues.size() << "\n"; // prints out 3
     for (auto value : retValues)
         std::cout << value.toString() << " "; // int value can be converted to string, so this works
