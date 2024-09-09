@@ -43,6 +43,36 @@ myTable.callMember("increase", 1);
 
 ## Calling LUA function from C++
 
+Done with the `call` function on a cLuaValue which is a function.
+
+```
+template<class... ReturnTs, class... Args> auto call(const Args&... args);
+```
+
+* ReturnTs: types expected as return value from the function
+** if it has 0 types, the return value is void
+** if it has 1 type, the return type is exactly that except:
+*** cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
+** if it has >1 types, the return type is an std::tuple with all those types
+
+### Example 
+
+script:
+```
+function sum(a, b)
+  return a + b
+end
+
+function say_hello(year)
+  return "hello", "world", year
+end
+```
+
+calls from C++:
+```
+std::cout << 
+```
+
 ## Calling C++ function from LUA
 
 There are two main ways to call a function in a LUA table:
@@ -65,6 +95,6 @@ If you registered a C++ function into a LUA table, you can actually call it just
 cLuaValue globalTable = script->globalTable();
 globalTable.registerFunction<int, int, int>("test"s, [](int l, int r) { return l + r; });
 
-std::cout << globalTable.callFunction("test", 1, 2)[0].toInteger() << "\n";   // prints out 3
+std::cout << globalTable.callFunction<int>("test", 1, 2) << "\n";   // prints out 3
 ```
 
