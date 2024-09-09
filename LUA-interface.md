@@ -58,25 +58,25 @@ ReturnTs are the types expected as return value from the function:
 ### Example 
 
 ```
-auto script = std::shared_ptr<cLuaScript>
-script->executeString(R"
-function sum(a, b)
-  return a + b
-end
+    auto script = std::make_shared<cLuaScript>();
+    script->executeString(R"script(
+        function sum(a, b)
+            return a + b
+        end
 
-function say_hello(year)
-  return "hello", "world", year
-end");
+        function say_hello(year)
+            return "hello", "world", year
+        end )script");
 
-std::cout << script->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
+    std::cout << script->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
 
-auto [word_1, word_2, year] = script->globalTable().get("say_hello").call<std::string, std::string, int>(2024);
-std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
+    auto [word_1, word_2, year] = script->globalTable().get("say_hello").call<std::string, std::string, int>(2024);
+    std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
 
-auto retValues = script->globalTable().get("say_hello").call<cLuaValue::ReturnVector>(2024);
-std::cout << retValues.size() << "\n"; // prints out 3
-for(auto value: retValues)
-   std::cout << value.toString() << " "; // int value can be converted to string, so this works
+    auto retValues = script->globalTable().get("say_hello").call<cLuaValue::ReturnVector>(2024);
+    std::cout << retValues.size() << "\n"; // prints out 3
+    for (auto value : retValues)
+        std::cout << value.toString() << " "; // int value can be converted to string, so this works
 ```
 
 ## Calling C++ function from LUA
