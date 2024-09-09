@@ -49,28 +49,34 @@ Done with the `call` function on a cLuaValue which is a function.
 template<class... ReturnTs, class... Args> auto call(const Args&... args);
 ```
 
-* ReturnTs: types expected as return value from the function
-**  if it has 0 types, the return value is void
+ReturnTs are the types expected as return value from the function:
+* if it has 0 types, the return value is void
 * if it has 1 type, the return type is exactly that except:
 * cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
 * if it has >1 types, the return type is an std::tuple with all those types
 
 ### Example 
 
-script:
 ```
+auto script = std::shared_ptr<cLuaScript>
+script->executeString(R"
 function sum(a, b)
   return a + b
 end
 
 function say_hello(year)
   return "hello", "world", year
-end
-```
+end");
 
-calls from C++:
-```
-std::cout << 
+std::cout << script->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
+
+auto [word_1, word_2, year] = script->globalTable().get("say_hello").call<std::string, std::string, int>(2024);
+std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
+
+auto retValues = script->globalTable().get("say_hello").call<cLuaValue::ReturnVector>(2024);
+std::cout << retValues.size() << "\n"; // prints out 3
+for(auto value: retValues)
+   std::cout << value.toString() << " "; // int value can be converted to string, so this works
 ```
 
 ## Calling C++ function from LUA
