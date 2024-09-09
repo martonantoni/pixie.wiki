@@ -50,10 +50,10 @@ template<class... ReturnTs, class... Args> auto call(const Args&... args);
 ```
 
 * ReturnTs: types expected as return value from the function
-** if it has 0 types, the return value is void
-** if it has 1 type, the return type is exactly that except:
-*** cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
-** if it has >1 types, the return type is an std::tuple with all those types
+*>  if it has 0 types, the return value is void
+*> if it has 1 type, the return type is exactly that except:
+*>> cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
+*> if it has >1 types, the return type is an std::tuple with all those types
 
 ### Example 
 
