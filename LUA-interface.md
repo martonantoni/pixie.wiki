@@ -65,6 +65,6 @@ If you registered a C++ function into a LUA table, you can actually call it just
 cLuaValue globalTable = script->globalTable();
 globalTable.registerFunction<int, int, int>("test"s, [](int l, int r) { return l + r; });
 
-std::cout << globalTable.callFunction("test", 1, 2) << "\n";   // prints out 3
+std::cout << globalTable.callFunction("test", 1, 2)[0].toInteger() << "\n";   // prints out 3
 ```
 
