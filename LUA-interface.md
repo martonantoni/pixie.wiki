@@ -11,6 +11,15 @@ Once you have your state object, you can:
 * create lua objects within that state
 * access the global table of that state
 
+### Execute lua script
+
+Use one of the following functions:
+```
+    void executeFile(const cPath& scriptPath);
+    void executeString(const std::string& script);
+```
+
+
 ### Retrieve variable from table
 
 String key:
