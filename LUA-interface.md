@@ -1,6 +1,8 @@
 # Lua State
 
-Lua state is represented with the cLuaState class. It always have to be created as an std::shared_ptr:
+Lua state represents an individual instance of the Lua interpreter. It maintains all the necessary information about the execution environment. You can have as many as you like, each operating independently. 
+
+We represent the state with the class `cLuaState`. You always have to create it as an `std::shared_ptr`
 
 ```cpp
 auto luaState = std:make_shared<cLuaState>();
@@ -39,7 +41,7 @@ Most of the functions of `cLuaObject` fails if you call it for the wrong type.
 
 ## Concepts
 
-There are two concepts that are used throughout the `cLuaObject` several template functions:
+There are two concepts that are used in `cLuaObject`:
 
 * `cLuaAssignable`: means any type that a `cLuaObject` can get its value from.
 * `cLuaRetrievable`: means any type that you can get extracted from a `cLuaObject`.
