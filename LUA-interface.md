@@ -8,16 +8,20 @@ auto luaState = std:make_shared<cLuaState>();
 
 Once you have your state object, you can:
 * execute lua script within that state. The script could come from a file or from a string.
-* create lua objects within that state
+```
+void executeFile(const std::filesystem::path& scriptPath);
+void executeString(const std::string& script);
+```
+* create lua objects within that state (table or empty object):
+```
+cLuaObject createTable();
+cLuaObject createObject();
+```
 * access the global table of that state
-
-### Execute lua script
-
-Use one of the following functions:
 ```
-    void executeFile(const cPath& scriptPath);
-    void executeString(const std::string& script);
+cLuaObject globalTable();
 ```
+
 
 
 ### Retrieve variable from table
