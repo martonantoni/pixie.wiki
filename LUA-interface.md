@@ -8,19 +8,19 @@ auto luaState = std:make_shared<cLuaState>();
 
 Once you have your state object, you can:
 * execute lua script within that state. The script could come from a file or from a string.
-```
-void executeFile(const std::filesystem::path& scriptPath);
-void executeString(const std::string& script);
-```
+  ```
+  void executeFile(const std::filesystem::path& scriptPath);
+  void executeString(const std::string& script);
+  ```
 * create lua objects within that state (table or empty object):
-```
-cLuaObject createTable();
-cLuaObject createObject();
-```
+  ```
+  cLuaObject createTable();
+  cLuaObject createObject();
+  ```
 * access the global table of that state
-```
-cLuaObject globalTable();
-```
+  ```
+  cLuaObject globalTable();
+  ```
 
 # Lua Object
 
@@ -67,6 +67,41 @@ The above example prints out:
 ```
 in local object: 5
 in state: 5
+```
+
+### Key
+
+For accessing a member within a table you need a key for it. cLuaObject defines the key as:
+```
+using cKey = std::variant<std::string_view, int, cLuaObject>;
+```
+
+Integer keys work on tables that are not arrays, but for some of the functions they work differently, most notably remove(const cKey& key) function calls `table.remove` if the table is an array.
+
+### Modifying a member (or creating)
+
+Done with the `set` function:
+```
+template<class T> void set(const cKey& key, const T& value);
+```
+
+T can be int, string, bool, double, or cLuaValue (holding either value or table)
+
+If there is no member with the given key in the table, it creates it.
+
+### Accessing a member
+
+There are two versions where the member is not required to exist:
+```
+template<class T = cLuaObject> std::optional<T> tryGet(const cKey& key) const;
+template<class T = cLuaObject, class D = T> T get(const cKey& key, D&& defaultValue) const;
+```
+
+As their signatures suggest `tryGet` returns empty optional if the member does not exist, while `get` returns the defaultValue parameter in that case.
+
+There is version of `get` where an exception is thrown if the member does not exist:
+```
+template<class T = cLuaObject> T get(const cKey& key) const;
 ```
 
 String key:
