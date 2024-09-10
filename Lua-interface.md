@@ -30,16 +30,16 @@ Once you have your state object, you can:
 
 # Lua Object
 
-LUA objects are represented with the `cLuaObject` class. 
+Lua objects are represented with the `cLuaObject` class. 
 
-LUA objects can be:
+Lua objects can be:
 * empty
 * value type 
   - simple: number, string, bool
   - function
 * table
   - regular key - value pair type of tables
-  - arrays (they are somewhat a mess in LUA, be careful)
+  - arrays (they are somewhat a mess in Lua, be careful)
 
 Most of the functions of `cLuaObject` fails if you call it for the wrong type.
 
@@ -88,7 +88,7 @@ as object: 5
 
 A special sub-type of value objects are the function objects. They can be either functions written in LUA or C++
 
-### Calling LUA function from C++
+### Calling Lua function from C++
 
 Assuming that the cLuaObject you have is a function:
 ```cpp
@@ -101,8 +101,8 @@ template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Arg
   - if it has 1 type, the return type is exactly that except:
   - cLuaReturnVector to receive an std::vector<cLuaObject> as return (useful if you do not know how many return values to expect).
   - if it has >1 types, the return type is an std::tuple with all those types
-  - if there are fewer return types specified than the LUA function returns, the extra ones are discarded
-  - if there are more return types specified than the LUA function returns, `call` fails with an exception
+  - if there are fewer return types specified than the Lua function returns, the extra ones are discarded
+  - if there are more return types specified than the Lua function returns, `call` fails with an exception
 
 **Example**
 
@@ -152,9 +152,9 @@ std::cout << counter.callMember<int>("next") << "\n";
 std::cout << counter.callMember<int>("next") << "\n";
 ```
 
-### C++ function in LUA object
+### C++ function in Lua object
 
-To keep the syntax simple you can only register a C++ function in LUA through a table.
+To keep the syntax simple you can only register a C++ function in Lua through a table.
 
 Done with 
 ```cpp
