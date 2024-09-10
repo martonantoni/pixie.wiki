@@ -74,6 +74,8 @@ template<class... ReturnTs, class... Args> auto call(const Args&... args);
   - if it has 1 type, the return type is exactly that except:
   - cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
   - if it has >1 types, the return type is an std::tuple with all those types
+  - if there are fewer return types specified than the LUA function returns, the extra ones are discarded
+  - if there are more return types specified than the LUA function returns, `call` fails with an exception
 
 **Example**
 
@@ -99,7 +101,6 @@ std::cout << retValues.size() << "\n"; // prints out 3
 for (auto value : retValues)
    std::cout << value.toString() << " "; // int value can be converted to string, so this works
 ```
-
 
 ### Setting C++ function into LUA object
 
