@@ -39,7 +39,7 @@ Most of the functions of cLuaObject fails if you call it for the wrong type.
 
 ## Value objects
 
-Note: when you retrieve a value type object from a table, that is a copy of that object. If you change its value it does not change the value in the table. For example:
+When you retrieve a value type object from a table, that is a copy of that object. If you change its value it does not change the value in the table. For example:
 
 ```
 auto state = std::make_shared<cLuaState>();
@@ -59,7 +59,25 @@ as object: 5
 
 ## Functions
 
+A special sub-type of value objects are the function objects. They can be either functions written in LUA or C++
+
 ### Setting C++ function into LUA object
+
+Done with 
+```
+template<class R, class... Args, class C> void registerFunction(const cKey& key, const C&& func);
+```
+
+* **R** is the return type: `void`, `int`, `std::string`, `bool`, `double` or `cLuaValue` (no multi return supported yet)
+* **Args** are the paramter types for the function (same possible types as for `R`)
+* **C** is the callable's type
+
+Examples:
+```
+
+```
+
+
 
 
 
