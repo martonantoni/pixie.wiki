@@ -50,7 +50,7 @@ If you have a `cLuaObject` which you don't know the type:
 * you could use one of the __is__ functions: `isNumber`, `isString`, `isFunction`, `isTable`
 * use the generic `isType` function
   ```
-  template<class T> bool isType() const;
+  template<cLuaRetrievable T> bool isType() const;
   ```
 * ***visit*** the object's value:
   ```
@@ -203,40 +203,44 @@ in state: 5
 
 ### Key
 
-For accessing a member within a table you need a key for it. cLuaObject defines the key as:
+For accessing a field within a table you need a key for it. cLuaObject defines the key as:
 ```
 using cKey = std::variant<std::string_view, int, cLuaObject>;
 ```
 
 Integer keys work on tables that are not arrays, but for some of the functions they work differently, most notably remove(const cKey& key) function calls `table.remove` if the table is an array.
 
-### Modifying a member (or creating)
+### Modifying a field (or creating)
 
 Done with the `set` function:
 ```
-template<class T> void set(const cKey& key, const T& value);
+template<cLuaAssignable T> void set(const cKey& key, const T& value);
 ```
 
-T can be int, string, bool, double, or cLuaValue (holding either value or table)
+If there is no field with the given key in the table, it creates it.
 
-If there is no member with the given key in the table, it creates it.
+### Accessing a field
 
-### Accessing a member
-
-There are two versions where the member is not required to exist:
+There are two versions where the field is not required to exist:
 ```
 template<cLuaRetrievable T = cLuaObject> std::optional<T> tryGet(const cKey& key) const;
 template<cLuaRetrievable T = cLuaObject, class D = T> T get(const cKey& key, D&& defaultValue) const;
 ```
 
-As their signatures suggest `tryGet` returns empty optional if the member does not exist, while `get` returns the defaultValue parameter in that case.
+As their signatures suggest `tryGet` returns empty optional if the field does not exist, while `get` returns the defaultValue parameter in that case.
 
-There is version of `get` where an exception is thrown if the member does not exist:
+There is version of `get` where an exception is thrown if the field does not exist:
 ```
 template<cLuaRetrievable T = cLuaObject> T get(const cKey& key) const;
 ```
 
-### Iterating over the members of a table
+### Removing a field from the table:
+
+```
+void remove(const cKey& key);
+```
+
+### Iterating over the fields of a table
 
 Done with
 ```
