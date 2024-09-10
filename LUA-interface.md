@@ -37,6 +37,15 @@ LUA objects can be:
 
 Most of the functions of cLuaObject fails if you call it for the wrong type.
 
+## Concepts
+
+There are two concepts that are used throughout the cLuaObject several template functions:
+
+* `cLuaAssignable`: means any type that a cLuaObject can get its value from.
+* `cLuaRetrievable`: means any type that you can get extracted from a cLuaObject.
+
+## Type
+
 If you have a cLuaObject which you don't know the type:
 * you could use one of the __is__ functions: `isNumber`, `isString`, `isFunction`, `isTable`
 * use the generic isType function
@@ -48,8 +57,6 @@ If you have a cLuaObject which you don't know the type:
   template<class C> void visit(const C& callable) const;
   ```
   **C** will be called with one of the following types: `int`, `double`, `std::string`, `bool`, `cLuaValue` (if value is table or array) or `std::monostate` (in all other cases)
-
-
 
 ## Value objects
 
