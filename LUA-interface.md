@@ -37,6 +37,15 @@ LUA objects can be:
 
 Most of the functions of cLuaObject fails if you call it for the wrong type.
 
+If you have a cLuaObject which you don't know the type:
+* you could use one of the __is__ functions: `isNumber`, `isString`, `isFunction`, `isTable`
+* use the generic isType function
+  ```
+  template<class T> bool isType() const;
+  ```
+* __visit__ the object's value:
+
+
 ## Value objects
 
 When you retrieve a value type object from a table, that is a copy of that object. If you change its value it does not change the value in the table. For example:
