@@ -158,10 +158,10 @@ To keep the syntax simple you can only register a C++ function in Lua through a 
 
 Done with 
 ```cpp
-template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFunction(const cKey& key, const C& callable);
+template<cLuaRetrievable... Args, class C> requires cLuaAssignable<std::invoke_result_t<C, Args...>>
+void registerFunction(const cKey& key, const C& callable);
 ```
 
-* **R** is the return type
 * **Args** are the paramter types for the function
   - `cLuaState&` can be among them, in that case the object's cLuaState is passed to the function. This can be usefull if you register the same callable to several states; or just do not want to store the state in the callable.
 * **C** is the callable's type
@@ -173,14 +173,14 @@ template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFuncti
 auto state = std::make_shared<cLuaState>();
 auto globalTable = state->globalTable();
 
-globalTable.registerFunction<void, int>("print_int", [](int value) { std::cout << value << "\n"; });
+globalTable.registerFunction<int>("print_int", [](int value) { std::cout << value << "\n"; });
 
 state->executeString("print_int(42)");
 
-globalTable.registerFunction<int, int, int>("sum", [](int a, int b) { return a + b; });
+globalTable.registerFunction<int, int>("sum", [](int a, int b) { return a + b; });
 state->executeString("print_int(sum(1, 2))");
 
-globalTable.registerFunction<int>("counter", [counter = 0]() mutable { return ++counter; });
+globalTable.registerFunction("counter", [counter = 0]() mutable { return ++counter; });
 state->executeString("print_int(counter())\n"
                      "print_int(counter())\n"
                      "print_int(counter())\n");
