@@ -2,23 +2,23 @@
 
 Lua state is represented with the cLuaState class. It always have to be created as an std::shared_ptr:
 
-```
+```cpp
 auto luaState = std:make_shared<cLuaState>();
 ```
 
 Once you have your state object, you can:
 * execute lua script within that state. The script could come from a file or from a string.
-  ```
+  ```cpp
   void executeFile(const std::filesystem::path& scriptPath);
   void executeString(const std::string& script);
   ```
 * create lua objects within that state (table or empty object):
-  ```
+  ```cpp
   cLuaObject createTable();
   cLuaObject createObject();
   ```
 * access the global table of that state
-  ```
+  ```cpp
   cLuaObject globalTable();
   ```
 
@@ -49,11 +49,11 @@ There are two concepts that are used throughout the `cLuaObject` several templat
 If you have a `cLuaObject` which you don't know the type:
 * you could use one of the __is__ functions: `isNumber`, `isString`, `isFunction`, `isTable`
 * use the generic `isType` function
-  ```
+  ```cpp
   template<cLuaRetrievable T> bool isType() const;
   ```
 * ***visit*** the object's value:
-  ```
+  ```cpp
   template<class C> void visit(const C& callable) const;
   ```
   **C** will be called with one of the following types: `int`, `double`, `std::string`, `bool`, `cLuaValue` (if value is table or array) or `std::monostate` (in all other cases)
@@ -62,7 +62,7 @@ If you have a `cLuaObject` which you don't know the type:
 
 When you retrieve a value type object from a table, that is a copy of that object. If you change its value it does not change the value in the table. For example:
 
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 state->executeString("apple = 12");
 auto apple = state->globalTable().get("apple");
@@ -85,7 +85,7 @@ A special sub-type of value objects are the function objects. They can be either
 ### Calling LUA function from C++
 
 Assuming that the cLuaObject you have is a function:
-```
+```cpp
 template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Args&... args);
 ```
 
@@ -100,7 +100,7 @@ template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Arg
 
 **Example**
 
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 state->executeString(R"script(
         function sum(a, b)
@@ -128,7 +128,7 @@ for (auto value : retValues)
 Member functions are those functions that get the table they reside in as the first argument, usually referred to as self. Done with the `callMember` function on a lua object representing a table.
 
 Example:
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 state->executeString(R"LUA(
   counter = 
@@ -151,7 +151,7 @@ std::cout << counter.callMember<int>("next") << "\n";
 To keep the syntax simple you can only register a C++ function in LUA through a table.
 
 Done with 
-```
+```cpp
 template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFunction(const cKey& key, const C& callable);
 ```
 
@@ -163,7 +163,7 @@ template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFuncti
 
 **Example**
 
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 auto globalTable = state->globalTable();
 
@@ -196,7 +196,7 @@ std::cout << "in local object: " << appleValueInLocalObject << "\n"
 ```
 
 The above example prints out:
-```
+```cpp
 in local object: 5
 in state: 5
 ```
@@ -204,7 +204,7 @@ in state: 5
 ### Key
 
 For accessing a field within a table you need a key for it. cLuaObject defines the key as:
-```
+```cpp
 using cKey = std::variant<std::string_view, int, cLuaObject>;
 ```
 
@@ -213,7 +213,7 @@ Integer keys work on tables that are not arrays, but for some of the functions t
 ### Modifying a field (or creating)
 
 Done with the `set` function:
-```
+```cpp
 template<cLuaAssignable T> void set(const cKey& key, const T& value);
 ```
 
@@ -222,7 +222,7 @@ If there is no field with the given key in the table, it creates it.
 ### Accessing a field
 
 There are two versions where the field is not required to exist:
-```
+```cpp
 template<cLuaRetrievable T = cLuaObject> std::optional<T> tryGet(const cKey& key) const;
 template<cLuaRetrievable T = cLuaObject, class D = T> T get(const cKey& key, D&& defaultValue) const;
 ```
@@ -230,20 +230,20 @@ template<cLuaRetrievable T = cLuaObject, class D = T> T get(const cKey& key, D&&
 As their signatures suggest `tryGet` returns empty optional if the field does not exist, while `get` returns the defaultValue parameter in that case.
 
 There is version of `get` where an exception is thrown if the field does not exist:
-```
+```cpp
 template<cLuaRetrievable T = cLuaObject> T get(const cKey& key) const;
 ```
 
 ### Removing a field from the table:
 
-```
+```cpp
 void remove(const cKey& key);
 ```
 
 ### Iterating over the fields of a table
 
 Done with
-```
+```cpp
     template<class C> 
         requires std::is_invocable_v<C, const std::string&, const cLuaObject&> ||
                  std::is_invocable_v<C, const cLuaObject&>
@@ -251,7 +251,7 @@ Done with
 ```
 
 Example:
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 state->executeString(R"LUA(
     my_table = 
