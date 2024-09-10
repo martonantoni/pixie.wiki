@@ -1,3 +1,7 @@
+# Lua
+
+[About Lua](https://www.lua.org/about.html)
+
 # Lua State
 
 Lua state represents an individual instance of the Lua interpreter. It maintains all the necessary information about the execution environment. You can have as many as you like, each operating independently. 
