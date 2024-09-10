@@ -102,14 +102,14 @@ template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Arg
 
 ```cpp
 auto state = std::make_shared<cLuaState>();
-state->executeString(R"script(
+state->executeString(R"LUA(
         function sum(a, b)
             return a + b
         end
 
         function say_hello(year)
             return "hello", "world", year
-        end )script");
+        end )LUA");
 
 std::cout << state->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
 
