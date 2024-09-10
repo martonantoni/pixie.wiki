@@ -44,6 +44,11 @@ If you have a cLuaObject which you don't know the type:
   template<class T> bool isType() const;
   ```
 * __visit__ the object's value:
+  ```
+  template<class C> void visit(const C& callable) const;
+  ```
+  **C** will be called with one of the following types: `int`, `double`, `std::string`, `bool`, `cLuaValue` (if value is table or array) or `std::monostate` (in all other cases)
+
 
 
 ## Value objects
@@ -223,6 +228,54 @@ There is version of `get` where an exception is thrown if the member does not ex
 template<class T = cLuaObject> T get(const cKey& key) const;
 ```
 
+### Iterating over the members of a table
 
+Done with
+```
+    template<class C> 
+        requires std::is_invocable_v<C, const std::string&, const cLuaObject&> ||
+                 std::is_invocable_v<C, const cLuaObject&>
+    void forEach(const C& callable) const; 
+```
 
+Example:
+```
+auto state = std::make_shared<cLuaState>();
+state->executeString(R"LUA(
+    my_table = 
+    {
+        a = 12,
+        b = "hello",
+        c = { 1, 2, "hi", { "nested", "table" } },
+        d = 555.123
+    }
+    )LUA");
 
+auto print_table = [](cLuaObject table, auto print_table, std::string prefix = {})
+    {
+        table.forEach(
+            [&](const std::string& key, const cLuaObject& value)
+            {
+                std::cout << prefix << key << ": ";
+                value.visit(
+                    [&print_table, &prefix](const auto& value)
+                    {
+                        using T = std::decay_t<decltype(value)>;
+                        if constexpr (std::is_same_v<T, cLuaObject>)
+                        {
+                            std::cout << "table:\n";
+                            print_table(value, print_table, prefix + "  ");
+                        }
+                        else if constexpr (std::is_same_v<T, std::monostate>)
+                        {
+                            std::cout << "N/A\n";
+                        }
+                        else
+                        {
+                            std::cout << value << "\n";
+                        }
+                    });
+            });
+    };
+print_table(state->globalTable().get("my_table"), print_table);
+```
