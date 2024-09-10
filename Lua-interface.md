@@ -190,7 +190,7 @@ state->executeString("print_int(counter())\n"
 
 When cLuaObject represents a table, it is a reference to that table (as opposed to being a copy of it like with simple values). For example:
 
-```
+```cpp
 auto state = std::make_shared<cLuaState>();
 state->executeString("my_table = { apple = 12 }");
 auto my_table = state->globalTable().get("my_table");
