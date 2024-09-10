@@ -24,7 +24,7 @@ Once you have your state object, you can:
 
 # Lua Object
 
-LUA objects are represented with the cLuaObject class. 
+LUA objects are represented with the `cLuaObject` class. 
 
 LUA objects can be:
 * empty
@@ -35,24 +35,24 @@ LUA objects can be:
   - regular key - value pair type of tables
   - arrays (they are somewhat a mess in LUA, be careful)
 
-Most of the functions of cLuaObject fails if you call it for the wrong type.
+Most of the functions of `cLuaObject` fails if you call it for the wrong type.
 
 ## Concepts
 
-There are two concepts that are used throughout the cLuaObject several template functions:
+There are two concepts that are used throughout the `cLuaObject` several template functions:
 
-* `cLuaAssignable`: means any type that a cLuaObject can get its value from.
-* `cLuaRetrievable`: means any type that you can get extracted from a cLuaObject.
+* `cLuaAssignable`: means any type that a `cLuaObject` can get its value from.
+* `cLuaRetrievable`: means any type that you can get extracted from a `cLuaObject`.
 
 ## Type
 
-If you have a cLuaObject which you don't know the type:
+If you have a `cLuaObject` which you don't know the type:
 * you could use one of the __is__ functions: `isNumber`, `isString`, `isFunction`, `isTable`
-* use the generic isType function
+* use the generic `isType` function
   ```
   template<class T> bool isType() const;
   ```
-* __visit__ the object's value:
+* ***visit*** the object's value:
   ```
   template<class C> void visit(const C& callable) const;
   ```
@@ -155,8 +155,9 @@ Done with
 template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFunction(const cKey& key, const C& callable);
 ```
 
-* **R** is the return type: `void`, `int`, `std::string`, `bool`, `double` or `cLuaValue` (no multi return supported yet)
+* **R** is the return type
 * **Args** are the paramter types for the function
+  - `cLuaState&` can be among them, in that case the object's cLuaState is passed to the function. This can be usefull if you register the same callable to several states; or just do not want to store the state in the callable.
 * **C** is the callable's type
 * **key** see Table/keys bellow, in most cases this is the name or index of the function.
 
