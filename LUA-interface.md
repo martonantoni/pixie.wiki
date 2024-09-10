@@ -61,7 +61,49 @@ as object: 5
 
 A special sub-type of value objects are the function objects. They can be either functions written in LUA or C++
 
+### Calling LUA function from C++
+
+Assuming that the cLuaObject you have is a function:
+```
+template<class... ReturnTs, class... Args> auto call(const Args&... args);
+```
+
+* **args** is passed to the function. Anything you can use to assign to a LuaValue you can pass as argument.
+* **ReturnTs** are the types expected as return value from the function:
+  - if it has 0 types, the return value is void
+  - if it has 1 type, the return type is exactly that except:
+  - cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
+  - if it has >1 types, the return type is an std::tuple with all those types
+
+**Example**
+
+```
+auto state = std::make_shared<cLuaState>();
+state->executeString(R"script(
+        function sum(a, b)
+            return a + b
+        end
+
+        function say_hello(year)
+            return "hello", "world", year
+        end )script");
+
+std::cout << state->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
+
+auto say_hello = state->globalTable().get("say_hello");
+auto [word_1, word_2, year] = say_hello.call<std::string, std::string, int>(2024);
+std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
+
+auto retValues = say_hello.call<cLuaObject::ReturnVector>(2024);
+std::cout << retValues.size() << "\n"; // prints out 3
+for (auto value : retValues)
+   std::cout << value.toString() << " "; // int value can be converted to string, so this works
+```
+
+
 ### Setting C++ function into LUA object
+
+To keep the syntax simple you can only register a C++ function in LUA through a table.
 
 Done with 
 ```
@@ -71,10 +113,30 @@ template<class R, class... Args, class C> void registerFunction(const cKey& key,
 * **R** is the return type: `void`, `int`, `std::string`, `bool`, `double` or `cLuaValue` (no multi return supported yet)
 * **Args** are the paramter types for the function (same possible types as for `R`)
 * **C** is the callable's type
+* **key** see Table/keys bellow, in most cases this is the name or index of the function.
 
-Examples:
+Example:
+
+
+```
+auto state = std::make_shared<cLuaState>();
+auto globalTable = state->globalTable();
+
+globalTable.registerFunction<void, int>("print_int", [](int value) { std::cout << value << "\n"; });
+
+state->executeString("print_int(42)");
 ```
 
+
+
+        globalTable.registerFunction<int, int, int>("sum", [](int a, int b) { return a + b; });
+        state->executeString("print_int(sum(1, 2))");
+
+        globalTable.registerFunction<int>("counter", [counter = 0]() mutable { return ++counter; });
+        state->executeString("print_int(counter())\n"
+                             "print_int(counter())\n"
+                             "print_int(counter())\n");
+    }
 ```
 
 
@@ -170,37 +232,6 @@ Done with the `call` function on a cLuaValue which is a function.
 template<class... ReturnTs, class... Args> auto call(const Args&... args);
 ```
 
-* args is passed to the function. Anything you can use to assign to a LuaValue you can pass as argument.
-* ReturnTs are the types expected as return value from the function:
-* if it has 0 types, the return value is void
-* if it has 1 type, the return type is exactly that except:
-* cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
-* if it has >1 types, the return type is an std::tuple with all those types
-
-### Example 
-
-```
-    auto state = std::make_shared<cLuaState>();
-    state->executeString(R"script(
-        function sum(a, b)
-            return a + b
-        end
-
-        function say_hello(year)
-            return "hello", "world", year
-        end )script");
-
-    std::cout << state->globalTable().get("sum").call<int>(1, 2) << "\n"; // prints out 3
-
-    auto say_hello = state->globalTable().get("say_hello");
-    auto [word_1, word_2, year] = say_hello.call<std::string, std::string, int>(2024);
-    std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
-
-    auto retValues = say_hello.call<cLuaObject::ReturnVector>(2024);
-    std::cout << retValues.size() << "\n"; // prints out 3
-    for (auto value : retValues)
-        std::cout << value.toString() << " "; // int value can be converted to string, so this works
-```
 
 ### Member function
 
