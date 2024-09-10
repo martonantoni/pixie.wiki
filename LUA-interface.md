@@ -22,9 +22,52 @@ cLuaObject createObject();
 cLuaObject globalTable();
 ```
 
+# Lua Object
 
+LUA objects are represented with the cLuaObject class. 
 
-### Retrieve variable from table
+LUA objects can be empty, value type (number, string, bool, function), or table (including array like tables). Most of the functions of cLuaObject fails if you call it for the wrong type.
+
+## Value objects
+
+Note: when you retrieve a value type object from a table, that is a copy of that object. If you change its value it does not change the value in the table. For example:
+
+```
+auto state = std::make_shared<cLuaState>();
+state->executeString("apple = 12");
+auto apple = state->globalTable().get("apple");
+apple = 5;
+auto appleValueInGlobalTable = state->globalTable().get<int>("apple");
+std::cout << "in global table: " << appleValueInGlobalTable << "\n"
+          << "as object: " << apple.toInt() << "\n";
+```
+
+The above example prints out:
+```
+in global table: 12
+as object: 5
+```
+
+## Table objects
+
+When cLuaObject represents a table, it is a reference to that table (as opposed to being a copy of it like with simple values). For example:
+
+```
+auto state = std::make_shared<cLuaState>();
+state->executeString("my_table = { apple = 12 }");
+auto my_table = state->globalTable().get("my_table");
+my_table.set("apple", 5);
+auto appleValueInLocalObject = my_table.get<int>("apple");
+auto appleValueInState = state->globalTable().get("my_table").get<int>("apple");
+std::cout << "in local object: " << appleValueInLocalObject << "\n"
+          << "in state: " << appleValueInState << "\n";
+```
+
+The above example prints out:
+```
+in local object: 5
+in state: 5
+```
 
 String key:
 
