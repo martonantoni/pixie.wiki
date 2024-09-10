@@ -102,13 +102,36 @@ for (auto value : retValues)
    std::cout << value.toString() << " "; // int value can be converted to string, so this works
 ```
 
-### Setting C++ function into LUA object
+**Member function**
+
+Member functions are those functions that get the table they reside in as the first argument, usually referred to as self. Done with the `callMember` function on a lua object representing a table.
+
+Example:
+```
+auto state = std::make_shared<cLuaState>();
+state->executeString(R"LUA(
+  counter = 
+  {
+     value = 0,
+     next = function(self)
+        self.value = self.value + 1
+        return self.value
+     end
+   }
+   )LUA");
+
+auto counter = state->globalTable().get("counter");
+std::cout << counter.callMember<int>("next") << "\n";
+std::cout << counter.callMember<int>("next") << "\n";
+```
+
+### C++ function in LUA object
 
 To keep the syntax simple you can only register a C++ function in LUA through a table.
 
 Done with 
 ```
-template<class R, class... Args, class C> void registerFunction(const cKey& key, const C&& func);
+template<class R, class... Args, class C> void registerFunction(const cKey& key, const C& callable);
 ```
 
 * **R** is the return type: `void`, `int`, `std::string`, `bool`, `double` or `cLuaValue` (no multi return supported yet)
@@ -116,8 +139,7 @@ template<class R, class... Args, class C> void registerFunction(const cKey& key,
 * **C** is the callable's type
 * **key** see Table/keys bellow, in most cases this is the name or index of the function.
 
-Example:
-
+**Example**
 
 ```
 auto state = std::make_shared<cLuaState>();
@@ -126,23 +148,15 @@ auto globalTable = state->globalTable();
 globalTable.registerFunction<void, int>("print_int", [](int value) { std::cout << value << "\n"; });
 
 state->executeString("print_int(42)");
+
+globalTable.registerFunction<int, int, int>("sum", [](int a, int b) { return a + b; });
+state->executeString("print_int(sum(1, 2))");
+
+globalTable.registerFunction<int>("counter", [counter = 0]() mutable { return ++counter; });
+state->executeString("print_int(counter())\n"
+                     "print_int(counter())\n"
+                     "print_int(counter())\n");
 ```
-
-
-
-        globalTable.registerFunction<int, int, int>("sum", [](int a, int b) { return a + b; });
-        state->executeString("print_int(sum(1, 2))");
-
-        globalTable.registerFunction<int>("counter", [counter = 0]() mutable { return ++counter; });
-        state->executeString("print_int(counter())\n"
-                             "print_int(counter())\n"
-                             "print_int(counter())\n");
-    }
-```
-
-
-
-
 
 ## Table objects
 
@@ -202,72 +216,4 @@ template<class T = cLuaObject> T get(const cKey& key) const;
 
 
 
-
-
-### Call a LUA function
-
-```
-myTable.get("test_func").call(1, 2, "apple"s);
-```
-
-### Call a LUA member function
-
-_Member functions are those functions that get the table they reside in as the first argument, usually referred to as self._
-
-```
-myTable.callMember("increase", 1);
-```
-
-
-# Script execution
-
-# Tables
-
-# Functions
-
-## Calling LUA function from C++
-
-Done with the `call` function on a cLuaValue which is a function.
-
-```
-template<class... ReturnTs, class... Args> auto call(const Args&... args);
-```
-
-
-### Member function
-
-_Member functions are those functions that get the table they reside in as the first argument, usually referred to as self._
-
-Done with the callMember() function
-```
-template<class... ReturnTs, class... Args> auto callMember(const cKey& functionKey, const Args&... args);
-```
-
-* must be called on a table which has a function member with the given key.
-* Re
-
-## Calling C++ function from LUA
-
-There are two main ways to call a function in a LUA table:
-* `callFunction`: this called on cLuaValue which is a table containing the function, the first parameter is the _key_ to the function
-* `call`: this called on a cLuaValue which is the function itself.
-
-The reason for the two variants is mostly convenience, although there is a mostly negligible performance difference between the two.
-
-**callFunction**
-
-```
-template<class... Args> std::vector<cLuaValue> cLuaValue::callFunction(const std::string& key, const Args&... args)
-```
-
-### Calling registered C++ function from C++
-
-If you registered a C++ function into a LUA table, you can actually call it just like you would a LUA function:
-
-```
-cLuaValue globalTable = script->globalTable();
-globalTable.registerFunction<int, int, int>("test"s, [](int l, int r) { return l + r; });
-
-std::cout << globalTable.callFunction<int>("test", 1, 2) << "\n";   // prints out 3
-```
 
