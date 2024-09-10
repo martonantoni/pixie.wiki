@@ -26,7 +26,16 @@ Once you have your state object, you can:
 
 LUA objects are represented with the cLuaObject class. 
 
-LUA objects can be empty, value type (number, string, bool, function), or table (including array like tables). Most of the functions of cLuaObject fails if you call it for the wrong type.
+LUA objects can be:
+* empty
+* value type 
+  - simple: number, string, bool
+  - function
+* table
+  - regular key - value pair type of tables
+  - arrays (they are somewhat a mess in LUA, be careful)
+
+Most of the functions of cLuaObject fails if you call it for the wrong type.
 
 ## Value objects
 
@@ -47,6 +56,12 @@ The above example prints out:
 in global table: 12
 as object: 5
 ```
+
+## Functions
+
+### Setting C++ function into LUA object
+
+
 
 ## Table objects
 
@@ -104,21 +119,7 @@ There is version of `get` where an exception is thrown if the member does not ex
 template<class T = cLuaObject> T get(const cKey& key) const;
 ```
 
-String key:
 
-```
-// key has to exist (exception thrown otherwise)
-int a = myTable.get<int>("a");
-bool b = myTable.get<int>("b");
-cLuaValue subTable = myTable.get("mySubTable");
-
-// default value returned if key does not exist:
-int c = subTable.get("thing", 15);
-std::string t = subTable.get("greeting", "Hello");
-
-// key does not have to exist:
-std::optional<std::string> text = subTable.tryGet("name");
-```
 
 
 
