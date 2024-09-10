@@ -79,14 +79,14 @@ A special sub-type of value objects are the function objects. They can be either
 
 Assuming that the cLuaObject you have is a function:
 ```
-template<class... ReturnTs, class... Args> auto call(const Args&... args);
+template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Args&... args);
 ```
 
-* **args** is passed to the function. Anything you can use to assign to a LuaValue you can pass as argument.
+* **args** is passed to the function. Anything you can use to assign to a cLuaObject you can pass as argument.
 * **ReturnTs** are the types expected as return value from the function:
   - if it has 0 types, the return value is void
   - if it has 1 type, the return type is exactly that except:
-  - cLuaValue::ReturnVector to receive an std::vector<cLuaValue> as return (useful if you do not know how many return values to expect).
+  - cLuaReturnVector to receive an std::vector<cLuaObject> as return (useful if you do not know how many return values to expect).
   - if it has >1 types, the return type is an std::tuple with all those types
   - if there are fewer return types specified than the LUA function returns, the extra ones are discarded
   - if there are more return types specified than the LUA function returns, `call` fails with an exception
@@ -110,7 +110,7 @@ auto say_hello = state->globalTable().get("say_hello");
 auto [word_1, word_2, year] = say_hello.call<std::string, std::string, int>(2024);
 std::cout << word_1 << " " << word_2 << " " << year << "\n"; // prints out hello world 2024
 
-auto retValues = say_hello.call<cLuaObject::ReturnVector>(2024);
+auto retValues = say_hello.call<cLuaReturnVector>(2024);
 std::cout << retValues.size() << "\n"; // prints out 3
 for (auto value : retValues)
    std::cout << value.toString() << " "; // int value can be converted to string, so this works
@@ -145,11 +145,11 @@ To keep the syntax simple you can only register a C++ function in LUA through a 
 
 Done with 
 ```
-template<class R, class... Args, class C> void registerFunction(const cKey& key, const C& callable);
+template<cLuaAssignable R, cLuaRetrievable... Args, class C> void registerFunction(const cKey& key, const C& callable);
 ```
 
 * **R** is the return type: `void`, `int`, `std::string`, `bool`, `double` or `cLuaValue` (no multi return supported yet)
-* **Args** are the paramter types for the function (same possible types as for `R`)
+* **Args** are the paramter types for the function
 * **C** is the callable's type
 * **key** see Table/keys bellow, in most cases this is the name or index of the function.
 
@@ -217,15 +217,15 @@ If there is no member with the given key in the table, it creates it.
 
 There are two versions where the member is not required to exist:
 ```
-template<class T = cLuaObject> std::optional<T> tryGet(const cKey& key) const;
-template<class T = cLuaObject, class D = T> T get(const cKey& key, D&& defaultValue) const;
+template<cLuaRetrievable T = cLuaObject> std::optional<T> tryGet(const cKey& key) const;
+template<cLuaRetrievable T = cLuaObject, class D = T> T get(const cKey& key, D&& defaultValue) const;
 ```
 
 As their signatures suggest `tryGet` returns empty optional if the member does not exist, while `get` returns the defaultValue parameter in that case.
 
 There is version of `get` where an exception is thrown if the member does not exist:
 ```
-template<class T = cLuaObject> T get(const cKey& key) const;
+template<cLuaRetrievable T = cLuaObject> T get(const cKey& key) const;
 ```
 
 ### Iterating over the members of a table
