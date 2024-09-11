@@ -99,7 +99,7 @@ template<cLuaReturnable... ReturnTs, cLuaAssignable... Args> auto call(const Arg
 * **ReturnTs** are the types expected as return value from the function:
   - if it has 0 types, the return value is void
   - if it has 1 type, the return type is exactly that except:
-  - cLuaReturnVector to receive an std::vector<cLuaObject> as return (useful if you do not know how many return values to expect).
+    - `cLuaReturnVector` to receive an `std::vector<cLuaObject>` as return (useful if you do not know how many return values to expect).
   - if it has >1 types, the return type is an std::tuple with all those types
   - if there are fewer return types specified than the Lua function returns, the extra ones are discarded
   - if there are more return types specified than the Lua function returns, `call` fails with an exception
