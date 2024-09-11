@@ -163,7 +163,7 @@ template<class C> void registerFunction(const cKey& key, const C& callable);
 
 * The return type of callable must be cLuaAssignable
 * All of its parameters must be cLuaRetrievable, but also..
-  - `cLuaState&` can be among them, in that case the object's cLuaState is passed to the function. This can be usefull if you register the same callable to several states; or just do not want to store the state in the callable.
+  - `cLuaState' can be among them, in that case the object's cLuaState is passed to the function. This can be useful if you register the same callable to several states; or just do not want to store the state in the callable.
 * **key** see Table/keys bellow, in most cases this is the name or index of the function.
 
 **Example**
