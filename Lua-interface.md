@@ -9,7 +9,7 @@ Lua state represents an individual instance of the Lua interpreter. It maintains
 We represent the state with the class `cLuaState`. You always have to create it as an `std::shared_ptr`
 
 ```cpp
-auto luaState = std:make_shared<cLuaState>();
+auto luaState = std::make_shared<cLuaState>();
 ```
 
 Once you have your state object, you can:
