@@ -45,10 +45,11 @@ Most of the functions of `cLuaObject` fails if you call it for the wrong type.
 
 ## Concepts
 
-There are two concepts that are used in `cLuaObject`:
+There are three concepts that are used in `cLuaObject`:
 
 * `cLuaAssignable`: means any type that a `cLuaObject` can get its value from.
 * `cLuaRetrievable`: means any type that you can get extracted from a `cLuaObject`.
+* `cLuaReturnable`: this is used for specifying the expected return value of the `call` function.
 
 ## Type
 
