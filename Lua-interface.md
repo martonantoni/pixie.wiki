@@ -248,6 +248,25 @@ void remove(const cKey& key);
 
 ### Iterating over the fields of a table
 
+Can be done with `forEach` function or with iterator
+
+#### iterator
+
+Printing out key-value pairs in a table:
+
+```cpp
+    for (const auto& [key, value] : myTable)
+    {
+        std::print("{} -> {}\n", key.toString(), value.toString());
+    }
+```
+
+Important notes:
+* the value_type for the iterator is std::pair<cLuaObject, cLuaObject>
+* iterator comparison only works for checking if the iterator is "end" iterator; for any other comparison the result will be always `false`.
+
+#### forEach function
+
 Done with
 ```cpp
     template<class C> 
