@@ -316,3 +316,45 @@ auto print_table = [](cLuaObject table, auto print_table, std::string prefix = {
     };
 print_table(state->globalTable().get("my_table"), print_table);
 ```
+
+## Serialize / deserialize
+
+Serialization format is lua script. You can serialize any Lua object into script as long as that object contains only tables and simple values (integer, string, bool, float).
+
+Done with these two functions of `cLuaObject`:
+
+```
+    std::string serialize(const cLuaState::cSerializationStyle& style = {}) const;
+    void deserialize(const std::string& scriptText);
+```
+
+`style` is currently used for switching between single / multi line script output.
+
+Usage example:
+
+```
+    auto script = std::make_shared<cLuaState>();
+    script->executeString(
+        R"script(
+        my_table = {
+          a = 1,
+          b = 2,
+          c = {
+            d = "hello",
+            e = {
+              f = true,
+              g = 3.14
+            }
+          }
+        }
+        )script");
+
+    cLuaObject globalTable = script->globalTable();
+    cLuaObject myTable = globalTable.get<cLuaObject>("my_table");
+    auto serialized_table = myTable.serialize();
+
+    auto table2 = script->createObject();
+    table2.deserialize(serialized_table);
+```
+
+`table2` will be the exact copy of `myTable`.
